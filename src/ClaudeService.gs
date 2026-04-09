@@ -12,7 +12,7 @@ function analyzeContractWithClaude(text) {
   var userPrompt = buildUserPrompt(text);
 
   var result = callClaudeApi(systemPrompt, userPrompt);
-  return parseClaudeResponse(result);
+  return parseAiResponse(result);
 }
 
 /**
@@ -118,11 +118,11 @@ function callClaudeApi(systemPrompt, userPrompt) {
 }
 
 /**
- * Claudeの応答テキストをJSONとしてパース
- * @param {string} responseText - Claudeの応答テキスト
+ * AI応答テキストをJSONとしてパース（Claude/Gemini共通）
+ * @param {string} responseText - AIの応答テキスト
  * @return {Object} パースされたJSON
  */
-function parseClaudeResponse(responseText) {
+function parseAiResponse(responseText) {
   // まずそのままパースを試みる
   try {
     return JSON.parse(responseText);
@@ -132,7 +132,7 @@ function parseClaudeResponse(responseText) {
     try {
       return JSON.parse(cleaned);
     } catch (e2) {
-      throw new Error('Claudeの応答をJSONとして解析できませんでした: ' + responseText.substring(0, 200));
+      throw new Error('AIの応答をJSONとして解析できませんでした: ' + responseText.substring(0, 200));
     }
   }
 }

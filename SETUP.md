@@ -6,7 +6,9 @@
 
 - Googleアカウント
 - Airtableアカウント（テーブル作成済み）
-- Anthropicアカウント（Claude APIを使用）
+- 以下のいずれか:
+  - **Claude を使う場合:** Anthropicアカウント（有料APIキーが必要）
+  - **Gemini を使う場合:** Google AI Studioアカウント（無料枠あり）
 
 ---
 
@@ -26,7 +28,11 @@ https://drive.google.com/drive/folders/XXXXXXXXXXXXXXXXXXXXX
 
 ---
 
-## 手順2: Anthropic APIキーを取得
+## 手順2: AIのAPIキーを取得
+
+Claude と Gemini のどちらか一方を選んでください。
+
+### 選択肢A: Claude を使う場合
 
 1. [Anthropic Console](https://console.anthropic.com) にアクセス
 2. アカウントを作成またはログイン
@@ -35,6 +41,14 @@ https://drive.google.com/drive/folders/XXXXXXXXXXXXXXXXXXXXX
 5. 表示されたキー（`sk-ant-...` で始まる文字列）をコピーして安全な場所に保存
 
 **注意:** APIキーは1度しか表示されません。忘れた場合は新しく作成してください。
+
+### 選択肢B: Gemini を使う場合（無料枠あり）
+
+1. [Google AI Studio](https://aistudio.google.com) にアクセス
+2. Googleアカウントでログイン
+3. 左メニューの「APIキー」または画面上部の「Get API key」をクリック
+4. 「APIキーを作成」をクリック
+5. 表示されたキー（`AIza...` で始まる文字列）をコピーして安全な場所に保存
 
 ---
 
@@ -83,6 +97,7 @@ GASエディタには最初から `コード.gs` というファイルがあり�
 | `Utils` | `src/Utils.gs` |
 | `DriveService` | `src/DriveService.gs` |
 | `ClaudeService` | `src/ClaudeService.gs` |
+| `GeminiService` | `src/GeminiService.gs` |
 | `AirtableService` | `src/AirtableService.gs` |
 | `Main` | `src/Main.gs` |
 
@@ -111,13 +126,17 @@ GASエディタには最初から `コード.gs` というファイルがあり�
 
 | 設定項目 | 入力する値 |
 |---|---|
+| `AI_PROVIDER` | `'claude'` または `'gemini'`（使いたい方を指定） |
 | `DRIVE_FOLDER_ID` | 手順1でメモした「契約書アップロード」フォルダのID |
 | `PROCESSED_FOLDER_ID` | 手順1でメモした「処理済み」フォルダのID |
-| `CLAUDE_API_KEY` | 手順2で取得したAPIキー |
+| `CLAUDE_API_KEY` | 手順2Aで取得したAPIキー（Claudeの場合） |
+| `GEMINI_API_KEY` | 手順2Bで取得したAPIキー（Geminiの場合） |
 | `AIRTABLE_PAT` | 手順3で取得したToken |
 | `AIRTABLE_BASE_ID` | 手順3で確認したベースID |
 | `AIRTABLE_TABLE_NAME` | Airtableのテーブル名（デフォルト: `契約書管理`） |
 | `NOTIFICATION_EMAIL` | エラー通知を受け取るメールアドレス |
+
+**注意:** `AI_PROVIDER` で選択した方のAPIキーだけ入力すればOKです。もう一方は空のままで構いません。
 
 ---
 
@@ -192,6 +211,9 @@ Airtableのテーブルには以下のカラムが必要です。既存のテー
 
 **「Claude APIキーが無効です」**
 → Config.gsの `CLAUDE_API_KEY` が正しいか確認してください。APIキーは `sk-ant-` で始まります。
+
+**「Gemini APIキーが無効です」**
+→ Config.gsの `GEMINI_API_KEY` が正しいか確認してください。APIキーは `AIza` で始まります。
 
 **「Airtableエラー（HTTP 422）」**
 → Airtableのカラム名がこのドキュメントの表と完全に一致しているか確認してください。特に括弧の全角/半角に注意。

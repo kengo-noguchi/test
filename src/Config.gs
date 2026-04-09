@@ -15,12 +15,23 @@ var CONFIG = {
   // 処理済みPDFの移動先フォルダのID
   PROCESSED_FOLDER_ID: 'ここに処理済みフォルダIDを入力',
 
-  // ========== Claude API ==========
+  // ========== AI プロバイダー選択 ==========
+  // 'claude' または 'gemini' を指定
+  AI_PROVIDER: 'claude',
+
+  // ========== Claude API（AI_PROVIDER が 'claude' の場合）==========
   // Anthropic APIキー（sk-ant-で始まる文字列）
-  CLAUDE_API_KEY: 'ここにAPIキーを入力',
+  CLAUDE_API_KEY: 'ここにClaude APIキーを入力',
 
   // 使用するClaudeモデル
   CLAUDE_MODEL: 'claude-sonnet-4-20250514',
+
+  // ========== Gemini API（AI_PROVIDER が 'gemini' の場合）==========
+  // Google AI Studio APIキー（AIzaで始まる文字列）
+  GEMINI_API_KEY: 'ここにGemini APIキーを入力',
+
+  // 使用するGeminiモデル
+  GEMINI_MODEL: 'gemini-2.5-flash',
 
   // ========== Airtable ==========
   // Airtable Personal Access Token（patで始まる文字列）
@@ -39,7 +50,7 @@ var CONFIG = {
 
   // ========== 自社グループ ==========
   // 自社グループの会社名（法人格を除く）
-  // Claudeが契約相手を特定する際、ここに含まれる会社は除外されます
+  // AIが契約相手を特定する際、ここに含まれる会社は除外されます
   OWN_COMPANY_NAMES: [
     'HundReds',
     'クロスクルーシブパートナーズ'

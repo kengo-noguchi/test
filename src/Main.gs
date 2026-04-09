@@ -60,10 +60,10 @@ function processSingleContract(file) {
   logInfo('Step 1: テキスト抽出中...');
   var text = extractTextFromPdf(fileId);
 
-  // --- Step 2: Claude解析 ---
-  logInfo('Step 2: Claude APIで契約内容を解析中...');
-  var claudeResult = analyzeContractWithClaude(text);
-  logInfo('Claude解析結果: ' + JSON.stringify(claudeResult));
+  // --- Step 2: AI解析 ---
+  logInfo('Step 2: ' + CONFIG.AI_PROVIDER.toUpperCase() + ' APIで契約内容を解析中...');
+  var claudeResult = analyzeContract(text);
+  logInfo('AI解析結果: ' + JSON.stringify(claudeResult));
 
   // --- Step 3: 管理No採番 ---
   logInfo('Step 3: 管理No採番中...');
@@ -132,4 +132,17 @@ function removeTrigger() {
     }
   }
   logInfo('トリガーを' + removed + '件削除しました');
+}
+
+/**
+ * AIプロバイダーに応じて契約書を解析する
+ * CONFIG.AI_PROVIDER の値で Claude / Gemini を切り替え
+ * @param {string} text - OCRで抽出した契約書テキスト
+ * @return {Object} 抽出された契約情報
+ */
+function analyzeContract(text) {
+  if (CONFIG.AI_PROVIDER === 'gemini') {
+    return analyzeContractWithGemini(text);
+  }
+  return analyzeContractWithClaude(text);
 }

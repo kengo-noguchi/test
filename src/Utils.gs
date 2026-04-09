@@ -71,14 +71,22 @@ function testConfiguration() {
   var allPassed = true;
 
   // --- 設定値の存在チェック ---
+  results.push('AI_PROVIDER: ' + CONFIG.AI_PROVIDER);
+
   var checks = [
     { key: 'DRIVE_FOLDER_ID', placeholder: 'ここにフォルダIDを入力' },
     { key: 'PROCESSED_FOLDER_ID', placeholder: 'ここに処理済みフォルダIDを入力' },
-    { key: 'CLAUDE_API_KEY', placeholder: 'ここにAPIキーを入力' },
     { key: 'AIRTABLE_PAT', placeholder: 'ここにAirtable PATを入力' },
     { key: 'AIRTABLE_BASE_ID', placeholder: 'ここにベースIDを入力' },
     { key: 'NOTIFICATION_EMAIL', placeholder: 'ここにメールアドレスを入力' }
   ];
+
+  // 選択されたAIプロバイダーのAPIキーをチェック
+  if (CONFIG.AI_PROVIDER === 'gemini') {
+    checks.push({ key: 'GEMINI_API_KEY', placeholder: 'ここにGemini APIキーを入力' });
+  } else {
+    checks.push({ key: 'CLAUDE_API_KEY', placeholder: 'ここにClaude APIキーを入力' });
+  }
 
   checks.forEach(function(check) {
     var value = CONFIG[check.key];
@@ -116,32 +124,58 @@ function testConfiguration() {
     allPassed = false;
   }
 
-  // --- Claude API接続テスト ---
-  try {
-    var response = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
-      method: 'post',
-      headers: {
-        'x-api-key': CONFIG.CLAUDE_API_KEY,
-        'anthropic-version': '2023-06-01',
-        'Content-Type': 'application/json'
-      },
-      payload: JSON.stringify({
-        model: CONFIG.CLAUDE_MODEL,
-        max_tokens: 16,
-        messages: [{ role: 'user', content: 'こんにちは' }]
-      }),
-      muteHttpExceptions: true
-    });
-    var code = response.getResponseCode();
-    if (code === 200) {
-      results.push('PASS: Claude APIに接続できました');
-    } else {
-      results.push('FAIL: Claude APIエラー（HTTP ' + code + '）— APIキーを確認してください');
+  // --- AI API接続テスト ---
+  if (CONFIG.AI_PROVIDER === 'gemini') {
+    try {
+      var geminiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/'
+        + CONFIG.GEMINI_MODEL + ':generateContent?key=' + CONFIG.GEMINI_API_KEY;
+      var response = UrlFetchApp.fetch(geminiUrl, {
+        method: 'post',
+        headers: { 'Content-Type': 'application/json' },
+        payload: JSON.stringify({
+          contents: [{ parts: [{ text: 'こんにちは' }] }],
+          generationConfig: { maxOutputTokens: 16 }
+        }),
+        muteHttpExceptions: true
+      });
+      var code = response.getResponseCode();
+      if (code === 200) {
+        results.push('PASS: Gemini APIに接続できました');
+      } else {
+        results.push('FAIL: Gemini APIエラー（HTTP ' + code + '）— APIキーを確認してください');
+        allPassed = false;
+      }
+    } catch (e) {
+      results.push('FAIL: Gemini APIに接続できません — ' + e.message);
       allPassed = false;
     }
-  } catch (e) {
-    results.push('FAIL: Claude APIに接続できません — ' + e.message);
-    allPassed = false;
+  } else {
+    try {
+      var response = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
+        method: 'post',
+        headers: {
+          'x-api-key': CONFIG.CLAUDE_API_KEY,
+          'anthropic-version': '2023-06-01',
+          'Content-Type': 'application/json'
+        },
+        payload: JSON.stringify({
+          model: CONFIG.CLAUDE_MODEL,
+          max_tokens: 16,
+          messages: [{ role: 'user', content: 'こんにちは' }]
+        }),
+        muteHttpExceptions: true
+      });
+      var code = response.getResponseCode();
+      if (code === 200) {
+        results.push('PASS: Claude APIに接続できました');
+      } else {
+        results.push('FAIL: Claude APIエラー（HTTP ' + code + '）— APIキーを確認してください');
+        allPassed = false;
+      }
+    } catch (e) {
+      results.push('FAIL: Claude APIに接続できません — ' + e.message);
+      allPassed = false;
+    }
   }
 
   // --- Airtable接続テスト ---
